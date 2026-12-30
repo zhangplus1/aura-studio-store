@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="dock-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f8fa"/>
+      <stop offset="100%" stop-color="#dfe2e7"/>
+    </linearGradient>
+    <linearGradient id="dock-front" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c9ccd2"/>
+      <stop offset="45%" stop-color="#e7e9ee"/>
+      <stop offset="100%" stop-color="#bfc3ca"/>
+    </linearGradient>
+  </defs>
+  <!-- Top perspective plane -->
+  <path d="M84 168 L128 134 L272 134 L316 168 Z" fill="url(#dock-top)" stroke="#d0d3d9" stroke-width="1.2"/>
+  <!-- Front CNC aluminum body -->
+  <rect x="74" y="168" width="252" height="82" rx="16" fill="url(#dock-front)" stroke="#c3c7ce" stroke-width="1.5"/>
+  <!-- Dark anodized port faceplate -->
+  <rect x="92" y="186" width="216" height="46" rx="10" fill="#1d1d1f"/>
+  <!-- Front Thunderbolt / SD / Audio ports -->
+  <circle cx="116" cy="209" r="3" fill="#ffffff" opacity="0.85"/>
+  <rect x="136" y="204" width="22" height="10" rx="5" fill="#09090b" stroke="#63656c" stroke-width="1"/>
+  <rect x="170" y="204" width="22" height="10" rx="5" fill="#09090b" stroke="#63656c" stroke-width="1"/>
+  <rect x="208" y="206" width="38" height="6" rx="3" fill="#09090b" stroke="#63656c" stroke-width="1"/>
+  <circle cx="276" cy="209" r="7" fill="#09090b" stroke="#63656c" stroke-width="1.5"/>
+  <!-- Rubber foot -->
+  <rect x="96" y="250" width="208" height="6" rx="3" fill="#2c2c2e"/>
+</svg>

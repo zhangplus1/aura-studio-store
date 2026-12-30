@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="rear-body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d5d7dc"/>
+      <stop offset="22%" stop-color="#f2f3f6"/>
+      <stop offset="50%" stop-color="#e3e5ea"/>
+      <stop offset="80%" stop-color="#f0f1f4"/>
+      <stop offset="100%" stop-color="#c9ccd2"/>
+    </linearGradient>
+    <pattern id="vent-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2.1" fill="#2c2c2e" fill-opacity="0.82"/>
+    </pattern>
+  </defs>
+
+  <!-- Rear Acoustic & I/O Detail View of Aura One Pro -->
+  <rect x="210" y="96" width="540" height="330" rx="44" fill="url(#rear-body)" stroke="#c7cad0" stroke-width="2"/>
+  <rect x="266" y="426" width="428" height="18" rx="9" fill="#1d1d1f"/>
+
+  <!-- Precision Thermal Exhaust Matrix -->
+  <rect x="264" y="138" width="432" height="126" rx="16" fill="url(#vent-dots)"/>
+
+  <!-- Rear High-Speed Ports Row -->
+  <g transform="translate(274, 326)">
+    <!-- Power socket -->
+    <circle cx="28" cy="24" r="20" fill="#252527"/>
+    <circle cx="28" cy="24" r="13" fill="#161618"/>
+    <circle cx="23" cy="24" r="2.5" fill="#7a7a7a"/>
+    <circle cx="33" cy="24" r="2.5" fill="#7a7a7a"/>
+
+    <!-- 4x Thunderbolt 5 -->
+    <rect x="82" y="18" width="28" height="11" rx="5.5" fill="#1d1d1f" stroke="#9ea1a8" stroke-width="1"/>
+    <rect x="128" y="18" width="28" height="11" rx="5.5" fill="#1d1d1f" stroke="#9ea1a8" stroke-width="1"/>
+    <rect x="174" y="18" width="28" height="11" rx="5.5" fill="#1d1d1f" stroke="#9ea1a8" stroke-width="1"/>
+    <rect x="220" y="18" width="28" height="11" rx="5.5" fill="#1d1d1f" stroke="#9ea1a8" stroke-width="1"/>
+
+    <!-- 10Gb Ethernet -->
+    <rect x="274" y="11" width="32" height="26" rx="4" fill="#1d1d1f"/>
+    <rect x="280" y="17" width="20" height="14" rx="2" fill="#3a3a3d"/>
+
+    <!-- HDMI 2.1 -->
+    <path d="M332 16 L368 16 L364 31 L336 31 Z" fill="#1d1d1f"/>
+
+    <!-- 3.5mm Studio Jack -->
+    <circle cx="400" cy="24" r="7" fill="#1d1d1f" stroke="#9ea1a8" stroke-width="1.5"/>
+  </g>
+</svg>

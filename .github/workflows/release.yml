@@ -1,0 +1,140 @@
+name: Release Multi-Platform Desktop
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    name: Build (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64 (NSIS + MSI)
+            platform: windows-latest
+            args: ""
+          - label: macOS Apple Silicon (aarch64)
+            platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - label: macOS Intel (x64)
+            platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+          - label: Linux x64 (AppImage + deb)
+            platform: ubuntu-22.04
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Linux Tauri dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install Tauri CLI
+        run: npm install --include=optional --no-audit --no-fund
+
+      - name: Run Rust tests before packaging
+        working-directory: src-tauri
+        run: cargo test
+
+      # Optional Windows Authenticode signing (auto-activates when WINDOWS_CERTIFICATE_BASE64 secret is configured)
+      - name: Configure optional Windows Authenticode signing
+        if: matrix.platform == 'windows-latest' && env.WINDOWS_CERTIFICATE_BASE64 != ''
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfxPath = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
+          $pwd = ConvertTo-SecureString -String $env:WINDOWS_CERTIFICATE_PASSWORD -Force -AsPlainText
+          $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation Cert:\CurrentUser\My -Password $pwd
+          $thumb = $cert.Thumbprint
+          $confPath = "src-tauri/tauri.conf.json"
+          $conf = Get-Content $confPath -Raw | ConvertFrom-Json
+          if (-not $conf.bundle.windows) { $conf.bundle | Add-Member -MemberType NoteProperty -Name windows -Value @{} }
+          $conf.bundle.windows | Add-Member -Force -MemberType NoteProperty -Name certificateThumbprint -Value $thumb
+          $conf.bundle.windows | Add-Member -Force -MemberType NoteProperty -Name digestAlgorithm -Value "sha256"
+          $conf.bundle.windows | Add-Member -Force -MemberType NoteProperty -Name timestampUrl -Value "http://timestamp.digicert.com"
+          $conf | ConvertTo-Json -Depth 12 | Set-Content $confPath -Encoding UTF8
+
+      - name: Build, sign & upload installers to draft Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Free Tauri Updater Ed25519 signing (active by default)
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Optional Apple Developer signing & notarization (auto-activates when secrets are added)
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          releaseName: "Aura Studio Store ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          releaseBody: |
+            Cross-platform hardened desktop installers built automatically via GitHub Actions.
+
+            ### Included Installers
+            - **Windows (x64)**: `*.exe` (NSIS) & `*.msi` (WiX)
+            - **macOS (Apple Silicon & Intel)**: `*.dmg` & updater `*.app.tar.gz`
+            - **Linux (x64)**: `*.AppImage` & `*.deb`
+            - **Integrity & Signatures**: `latest.json`, `*.sig` (Ed25519 updater signatures), and `SHA256SUMS.txt`
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+  finalize-release:
+    name: Generate SHA256SUMS & Publish Release
+    needs: publish-tauri
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - name: Download release assets & compute SHA256SUMS.txt
+        run: |
+          mkdir -p release-assets
+          gh release download "$RELEASE_TAG" -R "${{ github.repository }}" --dir release-assets
+          cd release-assets
+          rm -f SHA256SUMS.txt
+          sha256sum * | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload SHA256SUMS.txt & publish release
+        run: |
+          gh release upload "$RELEASE_TAG" release-assets/SHA256SUMS.txt -R "${{ github.repository }}" --clobber
+          gh release edit "$RELEASE_TAG" -R "${{ github.repository }}" --draft=false

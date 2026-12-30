@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Studio — Hardware Gallery &amp; Configurator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Global Navigation (44px, pure black #000000) -->
+  <header class="global-nav" role="banner">
+    <div class="global-nav__inner">
+      <a class="global-nav__brand" href="#hero" aria-label="Aura Studio Home">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+        </svg>
+        <span>Aura Studio</span>
+      </a>
+
+      <nav class="global-nav__links" id="global-nav-links" aria-label="Global Navigation">
+        <a href="#hero">Aura One</a>
+        <a href="#acoustics">Acoustics</a>
+        <a href="#configure">Configure</a>
+        <a href="#accessories">Accessories</a>
+        <a href="#environment">Studio 2030</a>
+      </nav>
+
+      <div class="global-nav__actions">
+        <a class="global-nav__icon-link" href="#accessories-search" aria-label="Search Accessories">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </a>
+        <button type="button" class="button-dark-utility" id="open-bag-nav">
+          Bag (<span data-bag-count>0</span>)
+        </button>
+        <button type="button" class="global-nav__menu-btn" id="mobile-menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 5H14M2 11H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Frosted Sub-Navigation (52px, translucent parchment + backdrop blur) -->
+  <nav class="sub-nav-frosted" aria-label="Product Navigation">
+    <div class="sub-nav-frosted__inner">
+      <span class="sub-nav-frosted__title">Aura One Pro</span>
+      <div class="sub-nav-frosted__right">
+        <a class="sub-nav-frosted__link" href="#hero">Overview</a>
+        <a class="sub-nav-frosted__link" href="#acoustics">Acoustics</a>
+        <a class="sub-nav-frosted__link" href="#configure">Specs &amp; Pricing</a>
+        <a class="sub-nav-frosted__link" href="#accessories">Accessories</a>
+        <a class="button-primary button-primary--compact" href="#configure">Buy</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1. Hero Light Full-Bleed Tile (#ffffff) -->
+    <section id="hero" class="product-tile product-tile-light">
+      <div class="tile-container tile-container--centered">
+        <h1 class="type-hero-display" id="hero-title">Aura One Pro</h1>
+        <p class="type-lead tile-lead" id="hero-tagline">Sculpted aluminum. Silent power.</p>
+        <p class="type-caption tile-price-note">From ¥12,999 or ¥542/mo. for 24 mo.</p>
+        <div class="cta-row">
+          <a class="button-primary" href="#configure">Configure &amp; Buy</a>
+          <a class="button-secondary-pill" href="#environment">Learn more</a>
+        </div>
+        <figure class="product-stage product-stage--hero">
+          <img
+            id="hero-image"
+            class="product-render"
+            src="/images/aura-one-silver.svg"
+            alt="Aura One Pro anodized aluminum desktop workstation and display"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. Dark Product Tile 1 (#272729) -->
+    <section id="acoustics" class="product-tile product-tile-dark">
+      <div class="tile-container tile-container--centered">
+        <h2 class="type-display-lg" id="dark-title">Aura Acoustics S1</h2>
+        <p class="type-lead tile-lead tile-lead--on-dark" id="dark-tagline">
+          Reference studio sound. Nothing in the way.
+        </p>
+        <p class="type-caption tile-price-note tile-price-note--on-dark" id="dark-price">¥3,999</p>
+        <div class="cta-row">
+          <button type="button" class="button-primary" id="add-featured-dark">Add to Bag</button>
+          <a class="text-link-on-dark" href="#accessories">Compare accessories &rsaquo;</a>
+        </div>
+        <figure class="product-stage product-stage--dark">
+          <img
+            id="dark-image"
+            class="product-render"
+            src="/images/aura-acoustics-dark.svg"
+            alt="Aura Acoustics S1 dark titanium over-ear studio headphones"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. Parchment Tile (#f5f5f7) — Interactive Hardware Configurator backed by Rust Tauri IPC -->
+    <section id="configure" class="product-tile product-tile-parchment">
+      <div class="store-container">
+        <div class="section-header">
+          <p class="type-tagline section-eyebrow">Configure your workstation</p>
+          <h2 class="type-display-lg">Build your Aura One Pro.</h2>
+          <p class="type-body section-subtitle">
+            Every option change invokes a native Rust command over Tauri IPC and recalculates pricing locally with zero network dependency.
+          </p>
+        </div>
+
+        <div class="configurator-layout">
+          <div class="configurator-preview">
+            <div class="preview-frame">
+              <button
+                type="button"
+                class="button-icon-circular preview-nav preview-nav--prev"
+                id="gallery-prev"
+                aria-label="Previous View"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <img
+                id="config-preview-image"
+                class="product-render product-render--config"
+                src="/images/aura-one-silver.svg"
+                alt="Configured Aura One Pro Preview"
+              />
+
+              <button
+                type="button"
+                class="button-icon-circular preview-nav preview-nav--next"
+                id="gallery-next"
+                aria-label="Next View"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <p class="type-caption preview-caption" id="gallery-caption">Studio Front View · Silver Aluminum</p>
+          </div>
+
+          <div class="configurator-panel">
+            <div class="config-group">
+              <div class="config-group__head">
+                <h3 class="type-tagline">1. Finish</h3>
+                <span class="type-caption muted-ink">Pick your anodized enclosure</span>
+              </div>
+              <div class="chip-grid" id="finish-options" role="radiogroup" aria-label="Finish"></div>
+            </div>
+
+            <div class="config-group">
+              <div class="config-group__head">
+                <h3 class="type-tagline">2. Silicon &amp; Unified Memory</h3>
+                <span class="type-caption muted-ink">Engineered for silent sustained load</span>
+              </div>
+              <div class="chip-grid" id="chip-options" role="radiogroup" aria-label="Chip"></div>
+            </div>
+
+            <div class="config-group">
+              <div class="config-group__head">
+                <h3 class="type-tagline">3. Solid-State Storage</h3>
+                <span class="type-caption muted-ink">Sequential throughput up to 7.4 GB/s</span>
+              </div>
+              <div class="chip-grid" id="storage-options" role="radiogroup" aria-label="Storage"></div>
+            </div>
+
+            <div class="quote-box">
+              <div class="quote-box__meta">
+                <p class="type-body-strong" id="quote-title">Aura One Pro</p>
+                <p class="type-caption muted-ink" id="quote-summary">Silver Aluminum · S4 Pro · 32GB · 512GB SSD</p>
+              </div>
+              <div class="quote-box__price">
+                <p class="type-display-md numeric" id="quote-total">¥12,999</p>
+                <p class="type-caption muted-ink numeric" id="quote-monthly">or ¥542/mo. for 24 mo.</p>
+              </div>
+              <div class="quote-box__actions">
+                <button type="button" class="button-store-hero" id="add-configured-hero">
+                  Add Configured Unit to Bag
+                </button>
+                <button type="button" class="button-pearl-capsule" id="reset-config">
+                  Reset defaults
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Light Store Utility Grid (#ffffff) -->
+    <section id="accessories" class="product-tile product-tile-light">
+      <div class="store-container">
+        <div class="accessories-head">
+          <div>
+            <h2 class="type-display-md">Studio Accessories</h2>
+            <p class="type-body muted-ink">Precision tools designed to sit beside Aura One Pro.</p>
+          </div>
+          <div class="search-wrap">
+            <svg class="search-wrap__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input
+              id="accessories-search"
+              class="search-input"
+              type="search"
+              placeholder="Search accessories..."
+              autocomplete="off"
+              aria-label="Search accessories"
+            />
+          </div>
+        </div>
+
+        <div class="category-bar" id="category-filters" role="tablist" aria-label="Accessory Categories">
+          <button type="button" class="configurator-option-chip configurator-option-chip--selected" data-category="all">All</button>
+          <button type="button" class="configurator-option-chip" data-category="Input">Input</button>
+          <button type="button" class="configurator-option-chip" data-category="Connectivity">Connectivity</button>
+          <button type="button" class="configurator-option-chip" data-category="Power">Power</button>
+        </div>
+
+        <div class="accessories-grid" id="accessories-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 5. Dark Editorial Tile Pair (#2a2a2c -> #252527) -->
+    <section id="environment" class="product-tile product-tile-dark-2">
+      <div class="editorial-container">
+        <p class="type-caption-strong editorial-badge">STUDIO 2030</p>
+        <h2 class="type-display-lg">Designed to leave room for the work, not the footprint.</h2>
+        <p class="type-lead-airy editorial-copy">
+          Every Aura One Pro enclosure is milled from 100 percent recycled low-carbon aluminum,
+          assembled with zero plastic packaging, and engineered to run quietly under 14 dBA.
+        </p>
+        <div class="cta-row">
+          <a class="button-primary" href="#configure">Configure responsibly</a>
+          <a class="text-link-on-dark" href="#hero">Back to top &rsaquo;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-tile product-tile-dark-3 product-tile--compact">
+      <div class="editorial-container spec-strip">
+        <div class="spec-metric">
+          <span class="type-display-lg numeric">100%</span>
+          <span class="type-caption tile-price-note--on-dark">Recycled enclosure aluminum</span>
+        </div>
+        <div class="spec-metric">
+          <span class="type-display-lg numeric">&lt; 14 dBA</span>
+          <span class="type-caption tile-price-note--on-dark">Acoustic noise floor at idle</span>
+        </div>
+        <div class="spec-metric">
+          <span class="type-display-lg numeric">Tauri v2</span>
+          <span class="type-caption tile-price-note--on-dark">Hardened Rust native IPC core</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (#f5f5f7, 64px vertical padding, 2.41 dense-link leading) -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="store-container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="type-caption-strong footer-heading">Shop &amp; Learn</h3>
+          <ul class="footer-list">
+            <li><a class="type-dense-link" href="#hero">Aura One Pro</a></li>
+            <li><a class="type-dense-link" href="#acoustics">Aura Acoustics S1</a></li>
+            <li><a class="type-dense-link" href="#configure">Workstation Configurator</a></li>
+            <li><a class="type-dense-link" href="#accessories">Studio Accessories</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="type-caption-strong footer-heading">Desktop Architecture</h3>
+          <ul class="footer-list">
+            <li><a class="type-dense-link" href="#configure">Rust Tauri v2 IPC</a></li>
+            <li><a class="type-dense-link" href="#accessories">Strict CSP &amp; Least Privilege</a></li>
+            <li><a class="type-dense-link" href="#environment">Signed Updater Artifacts</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="type-caption-strong footer-heading">Design System</h3>
+          <ul class="footer-list">
+            <li><a class="type-dense-link" href="#hero">Action Blue #0066cc</a></li>
+            <li><a class="type-dense-link" href="#acoustics">Alternating Surfaces</a></li>
+            <li><a class="type-dense-link" href="#configure">Pill Action Grammar</a></li>
+            <li><a class="type-dense-link" href="#environment">Studio 2030</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p class="type-fine-print">
+          Aura Studio Store · Cross-platform desktop app powered by Tauri v2, Rust, and DESIGN.md tokens.
+        </p>
+        <p class="type-micro-legal">
+          Pricing and order checkout are computed locally inside the Rust core. Zero telemetry, zero inline scripts, zero decorative gradients.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Sticky Bar (64px height, frosted parchment bottom bar) -->
+  <aside class="floating-sticky-bar" aria-label="Configured Total and Quick Purchase">
+    <div class="floating-sticky-bar__inner">
+      <div class="sticky-summary">
+        <span class="type-body-strong numeric" id="sticky-total">¥12,999</span>
+        <span class="type-caption muted-ink sticky-summary__detail" id="sticky-detail">
+          Aura One Pro · Silver Aluminum · S4 Pro · 512GB SSD
+        </span>
+      </div>
+      <div class="sticky-actions">
+        <button type="button" class="button-secondary-pill button-secondary-pill--compact" id="open-bag-sticky">
+          Bag (<span data-bag-count>0</span>)
+        </button>
+        <button type="button" class="button-primary button-primary--compact" id="add-configured-sticky">
+          Add to Bag
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bag Drawer Modal (clean white #ffffff, 1px hairline, 18px radius) -->
+  <div class="bag-backdrop" id="bag-modal" data-open="false" aria-hidden="true">
+    <div class="bag-dialog" role="dialog" aria-modal="true" aria-labelledby="bag-dialog-title">
+      <div class="bag-dialog__head">
+        <h2 class="type-tagline" id="bag-dialog-title">Your Bag</h2>
+        <button type="button" class="button-icon-circular bag-close-btn" id="close-bag" aria-label="Close Bag">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bag-dialog__body" id="bag-items"></div>
+
+      <div class="bag-dialog__foot" id="bag-footer">
+        <div class="bag-total-row">
+          <span class="type-body-strong">Total</span>
+          <span class="type-tagline numeric" id="bag-subtotal">¥0</span>
+        </div>
+        <button type="button" class="button-primary bag-checkout-btn" id="checkout-btn">Check Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Status Toast -->
+  <div class="toast" id="status-toast" role="status" aria-live="polite" data-visible="false"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

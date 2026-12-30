@@ -1,0 +1,19 @@
+# Dependencies & build outputs
+/node_modules
+/package-lock.json
+/src-tauri/target
+/dist
+
+# Sensitive signing keys & local secrets (NEVER commit)
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

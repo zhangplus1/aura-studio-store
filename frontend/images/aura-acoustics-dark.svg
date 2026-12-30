@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" fill="none">
+  <defs>
+    <linearGradient id="cup-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5d6068"/>
+      <stop offset="35%" stop-color="#3c3e44"/>
+      <stop offset="72%" stop-color="#2b2d31"/>
+      <stop offset="100%" stop-color="#4e5159"/>
+    </linearGradient>
+    <linearGradient id="band-arc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d7078"/>
+      <stop offset="50%" stop-color="#3c3e44"/>
+      <stop offset="100%" stop-color="#25272b"/>
+    </linearGradient>
+    <linearGradient id="arm-steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b8f99"/>
+      <stop offset="50%" stop-color="#d2d5dc"/>
+      <stop offset="100%" stop-color="#6e727b"/>
+    </linearGradient>
+    <linearGradient id="cushion" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#191a1c"/>
+      <stop offset="50%" stop-color="#292a2e"/>
+      <stop offset="100%" stop-color="#17181a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sculpted Knit Mesh Canopy -->
+  <path d="M266 238 C266 94, 614 94, 614 238" stroke="url(#band-arc)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M286 218 C286 116, 594 116, 594 218" stroke="#1b1c1f" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Telescoping Steel Arms -->
+  <rect x="260" y="216" width="14" height="62" rx="7" fill="url(#arm-steel)"/>
+  <rect x="606" y="216" width="14" height="62" rx="7" fill="url(#arm-steel)"/>
+
+  <!-- Left Acoustic Earcup -->
+  <rect x="292" y="246" width="44" height="176" rx="22" fill="url(#cushion)"/>
+  <rect x="220" y="252" width="84" height="164" rx="40" fill="url(#cup-metal)" stroke="#6d7079" stroke-width="1.5"/>
+  <rect x="234" y="268" width="56" height="132" rx="28" fill="#32343a" opacity="0.55"/>
+  <!-- Digital Crown Dial -->
+  <rect x="288" y="260" width="18" height="22" rx="5" fill="url(#arm-steel)"/>
+
+  <!-- Right Acoustic Earcup -->
+  <rect x="544" y="246" width="44" height="176" rx="22" fill="url(#cushion)"/>
+  <rect x="576" y="252" width="84" height="164" rx="40" fill="url(#cup-metal)" stroke="#6d7079" stroke-width="1.5"/>
+  <rect x="590" y="268" width="56" height="132" rx="28" fill="#32343a" opacity="0.55"/>
+
+  <!-- Subtle Acoustic Rim Highlight -->
+  <path d="M236 276 C228 310, 228 358, 236 392" stroke="#9ea2ad" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M644 276 C652 310, 652 358, 644 392" stroke="#9ea2ad" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+</svg>

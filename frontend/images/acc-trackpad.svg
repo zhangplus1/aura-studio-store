@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="tp-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f5f6f8"/>
+      <stop offset="100%" stop-color="#eaecf0"/>
+    </linearGradient>
+    <linearGradient id="tp-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c9ccd2"/>
+      <stop offset="50%" stop-color="#e4e6eb"/>
+      <stop offset="100%" stop-color="#c0c3ca"/>
+    </linearGradient>
+  </defs>
+  <!-- Wedge base -->
+  <rect x="76" y="252" width="248" height="16" rx="8" fill="url(#tp-edge)"/>
+  <!-- Glass top surface -->
+  <rect x="74" y="126" width="252" height="134" rx="18" fill="url(#tp-glass)" stroke="#d5d8de" stroke-width="1.5"/>
+  <!-- Subtle glass specular diagonal -->
+  <path d="M98 134 L210 134 L140 252 L92 252 Z" fill="#ffffff" opacity="0.55"/>
+  <!-- Micro chamfer inner ring -->
+  <rect x="82" y="134" width="236" height="118" rx="12" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>
+</svg>

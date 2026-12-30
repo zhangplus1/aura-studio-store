@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="st-arm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d2d5db"/>
+      <stop offset="48%" stop-color="#f1f2f5"/>
+      <stop offset="100%" stop-color="#c4c7ce"/>
+    </linearGradient>
+    <linearGradient id="st-puck" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e5e7ec"/>
+    </linearGradient>
+  </defs>
+  <!-- Weighted circular base -->
+  <ellipse cx="200" cy="306" rx="86" ry="20" fill="#cfd2d8"/>
+  <ellipse cx="200" cy="300" rx="86" ry="18" fill="#eceef2" stroke="#d3d6dc" stroke-width="1.2"/>
+  <!-- Angled brushed aluminum stem -->
+  <path d="M186 300 L196 178 L216 178 L218 300 Z" fill="url(#st-arm)"/>
+  <!-- Magnetic charging puck -->
+  <circle cx="200" cy="158" r="64" fill="url(#st-puck)" stroke="#cfd2d8" stroke-width="3"/>
+  <circle cx="200" cy="158" r="46" stroke="#d8dbe1" stroke-width="2"/>
+  <circle cx="200" cy="158" r="14" fill="#f5f5f7" stroke="#d2d5db" stroke-width="1.5"/>
+</svg>
