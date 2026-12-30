@@ -15,8 +15,34 @@ permissions:
   contents: write
 
 jobs:
+  create-release:
+    name: Prepare Draft Release
+    runs-on: ubuntu-22.04
+    outputs:
+      tag_name: ${{ steps.meta.outputs.tag_name }}
+    steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create single draft Release (prevents matrix race duplicates)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag_name }}
+        run: |
+          if ! gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              -R "${{ github.repository }}" \
+              --draft \
+              --title "Aura Studio Store $TAG" \
+              --notes $'Cross-platform hardened desktop installers built automatically via GitHub Actions.\n\n### Included Installers\n- **Windows (x64)**: `*.exe` (NSIS) & `*.msi` (WiX)\n- **macOS (Apple Silicon & Intel)**: `*.dmg` & updater `*.app.tar.gz`\n- **Linux (x64)**: `*.AppImage` & `*.deb`\n- **Integrity & Signatures**: `latest.json`, `*.sig` (Ed25519 updater signatures), and `SHA256SUMS.txt`'
+          fi
+
   publish-tauri:
     name: Build (${{ matrix.label }})
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
@@ -88,6 +114,28 @@ jobs:
           $conf.bundle.windows | Add-Member -Force -MemberType NoteProperty -Name timestampUrl -Value "http://timestamp.digicert.com"
           $conf | ConvertTo-Json -Depth 12 | Set-Content $confPath -Encoding UTF8
 
+      # Optional Apple Developer signing & notarization (only exports env vars when APPLE_CERTIFICATE secret is non-empty)
+      - name: Configure optional Apple Developer signing
+        if: matrix.platform == 'macos-latest' && env.APPLE_CERTIFICATE_SECRET != ''
+        env:
+          APPLE_CERTIFICATE_SECRET: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD_SECRET: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY_SECRET: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID_SECRET: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD_SECRET: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID_SECRET: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          {
+            echo "APPLE_CERTIFICATE<<EOF"
+            echo "$APPLE_CERTIFICATE_SECRET"
+            echo "EOF"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD_SECRET"
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY_SECRET"
+            echo "APPLE_ID=$APPLE_ID_SECRET"
+            echo "APPLE_PASSWORD=$APPLE_PASSWORD_SECRET"
+            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID_SECRET"
+          } >> "$GITHUB_ENV"
+
       - name: Build, sign & upload installers to draft Release
         uses: tauri-apps/tauri-action@v0
         env:
@@ -95,35 +143,20 @@ jobs:
           # Free Tauri Updater Ed25519 signing (active by default)
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Optional Apple Developer signing & notarization (auto-activates when secrets are added)
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
-          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          releaseName: "Aura Studio Store ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
-          releaseBody: |
-            Cross-platform hardened desktop installers built automatically via GitHub Actions.
-
-            ### Included Installers
-            - **Windows (x64)**: `*.exe` (NSIS) & `*.msi` (WiX)
-            - **macOS (Apple Silicon & Intel)**: `*.dmg` & updater `*.app.tar.gz`
-            - **Linux (x64)**: `*.AppImage` & `*.deb`
-            - **Integrity & Signatures**: `latest.json`, `*.sig` (Ed25519 updater signatures), and `SHA256SUMS.txt`
+          tagName: ${{ needs.create-release.outputs.tag_name }}
+          releaseName: "Aura Studio Store ${{ needs.create-release.outputs.tag_name }}"
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
 
   finalize-release:
     name: Generate SHA256SUMS & Publish Release
-    needs: publish-tauri
+    needs: [create-release, publish-tauri]
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      RELEASE_TAG: ${{ needs.create-release.outputs.tag_name }}
     steps:
       - name: Download release assets & compute SHA256SUMS.txt
         run: |
