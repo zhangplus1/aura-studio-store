@@ -37,7 +37,7 @@ jobs:
               -R "${{ github.repository }}" \
               --draft \
               --title "Aura Studio Store $TAG" \
-              --notes $'Cross-platform hardened desktop installers built automatically via GitHub Actions.\n\n### Included Installers\n- **Windows (x64)**: `*.exe` (NSIS) & `*.msi` (WiX)\n- **macOS (Apple Silicon & Intel)**: `*.dmg` & updater `*.app.tar.gz`\n- **Linux (x64)**: `*.AppImage` & `*.deb`\n- **Integrity & Signatures**: `latest.json`, `*.sig` (Ed25519 updater signatures), and `SHA256SUMS.txt`'
+              --notes "Preparing cross-platform release artifacts..."
           fi
 
   publish-tauri:
@@ -56,7 +56,7 @@ jobs:
           - label: macOS Intel (x64)
             platform: macos-latest
             args: "--target x86_64-apple-darwin"
-          - label: Linux x64 (AppImage + deb)
+          - label: Linux x64 (AppImage + deb + rpm)
             platform: ubuntu-22.04
             args: ""
 
@@ -69,6 +69,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Verify manifest version consistency
+        run: node scripts/bump-version.mjs --check
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -140,7 +143,6 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Free Tauri Updater Ed25519 signing (active by default)
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
@@ -151,23 +153,41 @@ jobs:
           args: ${{ matrix.args }}
 
   finalize-release:
-    name: Generate SHA256SUMS & Publish Release
+    name: Generate SHA256SUMS, Release Notes & Publish
     needs: [create-release, publish-tauri]
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_TAG: ${{ needs.create-release.outputs.tag_name }}
+      REPO: ${{ github.repository }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Download release assets & compute SHA256SUMS.txt
         run: |
           mkdir -p release-assets
-          gh release download "$RELEASE_TAG" -R "${{ github.repository }}" --dir release-assets
+          gh release download "$RELEASE_TAG" -R "$REPO" --dir release-assets
           cd release-assets
           rm -f SHA256SUMS.txt
           sha256sum * | sort -k2 > SHA256SUMS.txt
-          cat SHA256SUMS.txt
 
-      - name: Upload SHA256SUMS.txt & publish release
+      - name: Build user-friendly Release Notes with direct download links
         run: |
-          gh release upload "$RELEASE_TAG" release-assets/SHA256SUMS.txt -R "${{ github.repository }}" --clobber
-          gh release edit "$RELEASE_TAG" -R "${{ github.repository }}" --draft=false
+          gh api -X POST "repos/${REPO}/releases/generate-notes" -f tag_name="${RELEASE_TAG}" --jq '.body' > auto-notes.md || true
+          node scripts/generate-release-notes.mjs \
+            --repo "$REPO" \
+            --tag "$RELEASE_TAG" \
+            --assets-dir release-assets \
+            --auto-notes-file auto-notes.md \
+            --out release-notes.md
+
+      - name: Upload SHA256SUMS.txt, update notes & publish release
+        run: |
+          gh release upload "$RELEASE_TAG" release-assets/SHA256SUMS.txt -R "$REPO" --clobber
+          gh release edit "$RELEASE_TAG" -R "$REPO" --notes-file release-notes.md --draft=false

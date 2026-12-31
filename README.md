@@ -1,53 +1,85 @@
-# Aura Studio Store (Tauri v2 + Rust)
+# Aura Studio Store
 
-跨平台极简硬件画廊与在线选配桌面应用，前端严格遵循 Apple 博物馆画廊视觉规范与克制可打断动效，后端采用 **Rust + Tauri v2** 原生 IPC 驱动。
+[![CI](https://github.com/zhangplus1/aura-studio-store/actions/workflows/ci.yml/badge.svg)](https://github.com/zhangplus1/aura-studio-store/actions/workflows/ci.yml)
+[![Security Audit](https://github.com/zhangplus1/aura-studio-store/actions/workflows/security.yml/badge.svg)](https://github.com/zhangplus1/aura-studio-store/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/zhangplus1/aura-studio-store)](https://github.com/zhangplus1/aura-studio-store/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0066cc.svg)](LICENSE)
 
-## 架构与加固要点
+跨平台极简硬件画廊与在线选配桌面应用，基于 **Tauri v2 + Rust** 原生架构构建，遵循开源社区生产级目录治理、安全加固与多平台自动化发版标准。
 
-- **桌面端前后端分离**：
-  - `frontend/`：纯静态 HTML / CSS / JS 与工业设计矢量图，通过 Tauri v2 原生 IPC（`window.__TAURI__.core.invoke`）与 Rust 核心通信，不开放本地 TCP 端口。
-  - `src-tauri/`：规范 Rust 工程结构（`models.rs`、`catalog.rs`、`bag.rs`、`commands.rs`、`lib.rs`、`main.rs`），附带完整单元测试。
-- **工程级安全加固**：
-  - **严格 CSP**：`tauri.conf.json` 禁用内联脚本、内联样式、任意外域连接与 `<object>` / iframe 嵌套。
-  - **Tauri v2 Capabilities 最小权限**：`src-tauri/capabilities/default.json` 仅开放 `core:default`，不申请多余文件系统或 Shell 执行权限。
-  - **零 DOM XSS 注入面**：前端全面消除 `innerHTML` 与动态行内 `style` 拼接。
-  - **Rust Release 二进制加固**：开启 `strip = true`、`lto = true`、`codegen-units = 1`、`opt-level = "s"`、`panic = "abort"`、`overflow-checks = true` 及受检算术防护。
-  - **签名与完整性校验**：启用 Tauri Updater **Ed25519 公私钥签名**（自动产出 `.sig` 与 `latest.json`），发版流水线自动生成 `SHA256SUMS.txt`。
+👉 **直接下载安装包（Windows / macOS / Linux）**：[GitHub Releases](https://github.com/zhangplus1/aura-studio-store/releases/latest)
 
-## 本地开发与构建
+---
 
-```powershell
+## 项目完整结构
+
+```text
+aura-studio-store/
+├── .github/
+│   ├── ISSUE_TEMPLATE/            # 结构化 Bug / Feature 表单与安全漏洞私有入口
+│   ├── PULL_REQUEST_TEMPLATE.md   # PR 合并前自检清单
+│   ├── dependabot.yml             # 每周自动检查 Cargo / npm / Actions 依赖更新
+│   ├── release.yml                # GitHub 原生 Release Notes 自动分类规则
+│   └── workflows/
+│       ├── ci.yml                 # PR/Push 质检：版本一致、CSP/XSS 扫描、fmt、clippy、test
+│       ├── security.yml           # 每周 + 依赖变更自动运行 RustSec CVE 漏洞审计
+│       ├── prepare-release.yml    # 手动输入版本号一键升版、打标并触发发版
+│       └── release.yml            # 四端并行构建、Ed25519 签名、生成下载表与 SHA256SUMS 发布
+├── frontend/                      # 纯静态前端（DESIGN.md 视觉 + 可打断动效，零 innerHTML / 内联样式）
+├── scripts/
+│   └── bump-version.mjs           # 零依赖三处版本号同步与校验脚本
+├── src-tauri/                     # Rust 核心后端与 Tauri v2 配置
+│   ├── Cargo.toml                 # 依赖与加固版 [profile.release]
+│   ├── Cargo.lock                 # 锁定依赖版本
+│   ├── rust-toolchain.toml        # 统一 Rust 工具链通道与组件
+│   ├── rustfmt.toml               # 统一 Rust 代码格式规范
+│   ├── tauri.conf.json            # 严格 CSP、多端打包目标与 Updater 公钥
+│   ├── capabilities/default.json  # Tauri v2 最小权限声明（core:default）
+│   ├── icons/                     # 全平台规范图标（.ico / .icns / 多分辨率 PNG）
+│   └── src/                       # models / catalog / bag / commands / lib / main
+├── CHANGELOG.md                   # 版本变更记录（Keep a Changelog）
+├── CONTRIBUTING.md                # 贡献与提交规范
+├── SECURITY.md                    # 安全架构、SHA256 校验与漏洞私有上报指引
+├── LICENSE                        # MIT 开源协议
+├── .gitattributes                 # 跨平台统一 LF 行尾
+├── .editorconfig                  # 跨编辑器统一缩进与编码
+└── package.json                   # 本地 Tauri CLI 脚本封装
+```
+
+---
+
+## 本地开发与校验
+
+```bash
 # 安装本地 Tauri CLI
 npm install --include=optional
 
-# 运行 Rust 单元测试与静态检查
-cd src-tauri
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-cd ..
+# 一键校验三处版本号是否同步
+node scripts/bump-version.mjs --check
 
-# 开发模式启动桌面窗口
+# Rust 格式化、静态审查与单元测试
+cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+
+# 开发模式启动桌面窗口 / 构建本机安装包
 npm run dev
-
-# 构建本机安装包（Windows 下产出 NSIS .exe 与 WiX .msi）
 npm run build
 ```
 
-## 自动化全平台发版与签名说明
+## 自动化发版流程
 
-推送版本标签即可触发 `.github/workflows/release.yml` 自动并行构建 **Windows (x64)**、**macOS (Apple Silicon + Intel)**、**Linux (x64)** 安装包，完成签名并发布到 **GitHub Releases**：
+- **方式一（推荐，零手工改文件）**：在 GitHub 仓库 **Actions → Prepare Release → Run workflow** 输入目标版本号（如 `0.2.0`），自动完成三处版本同步、提交、打标并触发四端并行构建与 Release 发布。
+- **方式二（本地脚本发版）**：
+  ```bash
+  node scripts/bump-version.mjs 0.2.0
+  git commit -am "chore(release): v0.2.0"
+  git tag -a v0.2.0 -m "Release v0.2.0"
+  git push origin main v0.2.0
+  ```
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-### GitHub Repository Secrets 配置说明
+### GitHub Secrets 签名配置
 
 | Secret 名称 | 用途 | 状态 |
 | :--- | :--- | :--- |
-| `TAURI_SIGNING_PRIVATE_KEY` | Tauri Updater Ed25519 私钥（签 `.sig` 与 `latest.json`） | 已配置（免费） |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Ed25519 私钥密码（若为空则留空） | 已配置（可选） |
-| `WINDOWS_CERTIFICATE_BASE64` / `WINDOWS_CERTIFICATE_PASSWORD` | Windows Authenticode `.pfx` 证书（去除 SmartScreen 提示） | 已预留，填入即自动生效 |
-| `APPLE_CERTIFICATE` / `APPLE_CERTIFICATE_PASSWORD` / `APPLE_SIGNING_IDENTITY` / `APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID` | macOS Apple Developer 签名与公证（去除 Gatekeeper 提示） | 已预留，填入即自动生效 |
+| `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Tauri Updater Ed25519 签名（`.sig` 与 `latest.json`） | 已启用（免费） |
+| `WINDOWS_CERTIFICATE_BASE64` / `WINDOWS_CERTIFICATE_PASSWORD` | Windows Authenticode `.pfx` 系统代码签名 | 已预留，填入即自动激活 |
+| `APPLE_CERTIFICATE` / `APPLE_CERTIFICATE_PASSWORD` / `APPLE_SIGNING_IDENTITY` / `APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID` | macOS Apple Developer 签名与公证 | 已预留，填入即自动激活 |

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Format, Clippy, Test & Security Hygiene
@@ -13,6 +16,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify manifest version consistency
+        run: node scripts/bump-version.mjs --check
+
+      - name: Check JS syntax & CSP hygiene (zero innerHTML / inline style)
+        run: |
+          node --check frontend/app.js
+          node --check scripts/bump-version.mjs
+          node --check scripts/generate-release-notes.mjs
+          if grep -n "innerHTML" frontend/app.js; then
+            echo "ERROR: innerHTML found in frontend/app.js"
+            exit 1
+          fi
+          if grep -nE 'style="|\.style\.' frontend/index.html frontend/app.js; then
+            echo "ERROR: inline style found (violates strict style-src 'self' CSP)"
+            exit 1
+          fi
 
       - name: Install Linux WebKitGTK build dependencies
         run: |
@@ -28,14 +53,6 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: "./src-tauri -> target"
-
-      - name: Check JS syntax & zero innerHTML XSS sinks
-        run: |
-          node --check frontend/app.js
-          if grep -n "innerHTML" frontend/app.js; then
-            echo "ERROR: innerHTML found in frontend/app.js"
-            exit 1
-          fi
 
       - name: Cargo fmt check
         working-directory: src-tauri
